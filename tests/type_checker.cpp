@@ -4890,6 +4890,10 @@ TEST_F(TypeCheckerTest, typeinfo_if_comptime)
   test(
       R"(kprobe:f { $x = 1; if comptime (typeinfo($x) != typeinfo(1)) { fail("only integers"); } })");
   test(
+      R"(kprobe:f { $x = 1; if comptime (typeinfo({ if comptime (sizeof($x) > 0) { "abc" } else { 1 } }) != typeinfo("abc")) { fail("bad"); } })");
+  test(
+      R"(kprobe:f { $x = 1; if comptime (sizeof({ if comptime (sizeof($x) > 100) { (uint8)1 } else { (uint64)1 } }) != 8) { fail("bad"); } })");
+  test(
       R"(kprobe:f { $x = 1; if comptime (typeinfo($x) == typeinfo(1)) { fail("no integers"); } })",
       Error{ R"(
 stdin:1:64-83: ERROR: no integers

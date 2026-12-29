@@ -6,6 +6,7 @@
 #include "ast/ast.h"
 #include "ast/async_event_types.h"
 #include "ast/context.h"
+#include "ast/helpers.h"
 #include "ast/integer_types.h"
 #include "ast/passes/collect_nodes.h"
 #include "ast/passes/types/type_checker.h"
@@ -252,6 +253,10 @@ void TypeChecker::visit(Call &call)
 {
   for (auto &varg : call.vargs) {
     visit(varg);
+  }
+
+  if (call.ns == Call::Namespace::Default && is_type_arg_func(call.func)) {
+    return;
   }
 
   if (call.is_kfunc()) {
